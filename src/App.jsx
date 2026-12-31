@@ -1,4 +1,5 @@
-import React,{useEffect,useMemo,useState} from 'react';\nimport {api,getToken,setToken} from './api';
+import React,{useEffect,useMemo,useState} from 'react';
+import {api,getToken,setToken} from './api';
 import {Activity,CalendarDays,Users,Stethoscope,LayoutDashboard,Clock,Search,Plus,ChevronDown,Menu,X,LogOut,Bell,Settings,UserRound,CheckCircle2,AlertCircle,CalendarCheck,IndianRupee,ArrowUpRight,MoreHorizontal,Filter,HeartPulse,ClipboardList,Phone,Mail,MapPin,Trash2,Edit3,LockKeyhole} from 'lucide-react';
 
 const seedDoctors=[
@@ -20,7 +21,8 @@ const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const initials=n=>n.split(' ').filter(Boolean).slice(-2).map(x=>x[0]).join('').toUpperCase();
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
 function App(){
- const [user,setUser]=useState(()=>read('sc_user',null));\n const [token,setAuthToken]=useState(()=>getToken());
+ const [user,setUser]=useState(()=>read('sc_user',null));
+ const [token,setAuthToken]=useState(()=>getToken());
  const [authMode,setAuthMode]=useState('login');
  const [auth,setAuth]=useState({name:'',email:'admin@smartclinic.in',password:'clinic123',role:'Patient'});
  const [page,setPage]=useState('Overview');
