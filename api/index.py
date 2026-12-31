@@ -10,13 +10,17 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 from passlib.context import CryptContext
 from jose import jwt, JWTError
 
-DATABASE_URL = os.getenv("DATABASE_URL", "")
+DATABASE_URL = os.getenv("DATABASE_URL") or os.getenv("CLINIC_SYSTEM_POSTGRES_URL", "")
 if not DATABASE_URL:
+    if os.getenv("VERCEL"):
+        raise RuntimeError("A persistent PostgreSQL connection is required in production")
     DATABASE_URL = "sqlite:///./clinic.db"
 if DATABASE_URL.startswith("postgres://"):
-    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg://", 1)
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg://", 1)
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
-engine = create_engine(DATABASE_URL, pool_pre_ping=True, connect_args=connect_args)
+engine = create_engine(DATABASE_URL, pool_pre_ping=True, pool_recycle=300, connect_args=connect_args)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 pwd = CryptContext(schemes=["bcrypt"], deprecated="auto")
 SECRET = os.getenv("JWT_SECRET")
