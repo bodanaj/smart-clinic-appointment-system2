@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, EmailStr, Field
-from sqlalchemy import create_engine, String, Integer, Date, DateTime, Text, select, and_
+from sqlalchemy import create_engine, String, Integer, Date, DateTime, Text, select, and_, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 from passlib.context import CryptContext
 from jose import jwt, JWTError
@@ -115,7 +115,7 @@ def register(data:RegisterIn):
     email=data.email.lower()
     with SessionLocal() as db:
         if db.scalar(select(User).where(User.email==email)): raise HTTPException(409,"Email already registered")
-        u=User(name=data.name.strip(),email=email,password_hash=pwd.hash(data.password),role="Patient")
+        role = "Admin" if db.scalar(select(func.count()).select_from(User)) == 0 else "Patient"\n        u=User(name=data.name.strip(),email=email,password_hash=pwd.hash(data.password),role=role)
         db.add(u);db.commit();db.refresh(u)
         return {"user":user_payload(u),"access_token":token_for(u),"token_type":"bearer"}
 @app.post("/api/auth/login")
