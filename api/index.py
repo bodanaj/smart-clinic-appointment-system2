@@ -115,7 +115,8 @@ def register(data:RegisterIn):
     email=data.email.lower()
     with SessionLocal() as db:
         if db.scalar(select(User).where(User.email==email)): raise HTTPException(409,"Email already registered")
-        role = "Admin" if db.scalar(select(func.count()).select_from(User)) == 0 else "Patient"\n        u=User(name=data.name.strip(),email=email,password_hash=pwd.hash(data.password),role=role)
+        role = "Admin" if db.scalar(select(func.count()).select_from(User)) == 0 else "Patient"
+        u=User(name=data.name.strip(),email=email,password_hash=pwd.hash(data.password),role=role)
         db.add(u);db.commit();db.refresh(u)
         return {"user":user_payload(u),"access_token":token_for(u),"token_type":"bearer"}
 @app.post("/api/auth/login")
